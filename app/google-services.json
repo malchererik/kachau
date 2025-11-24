@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "96420529584",
+    "project_id": "kachau-m3",
+    "storage_bucket": "kachau-m3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:96420529584:android:6bf903cd81581b2d1b4275",
+        "android_client_info": {
+          "package_name": "com.example.kachau"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBdLQkjiu0V5mFcyG8GqxS9I8sI2QPch4s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

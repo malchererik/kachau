@@ -21,22 +21,19 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel // Importante para o ViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.kachau.model.Produto
 import com.example.kachau.ui.theme.BrandCyan
 import com.example.kachau.ui.theme.BrandOrange
-
-// Removemos a interface e o object RetrofitClient daqui (foram para data/RetrofitService.kt)
 
 @Composable
 fun HomeScreen(
     onProductClick: (Int) -> Unit,
     onProfileClick: () -> Unit,
     onCartClick: () -> Unit,
-    viewModel: HomeViewModel = viewModel() // <--- Injeta o ViewModel aqui
+    viewModel: HomeViewModel = viewModel()
 ) {
-    // A tela observa os dados do ViewModel
     val state by viewModel.uiState.collectAsState()
 
     Scaffold(
@@ -50,7 +47,6 @@ fun HomeScreen(
                 .padding(paddingValues)
                 .background(BrandCyan)
         ) {
-            // TOPO
             Box(
                 modifier = Modifier.fillMaxWidth().background(BrandOrange).padding(16.dp),
                 contentAlignment = Alignment.CenterStart
@@ -58,7 +54,6 @@ fun HomeScreen(
                 Text("Kachau", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             }
 
-            // GERENCIA O ESTADO (Carregando, Erro, Sucesso)
             when (val currentState = state) {
                 is HomeUiState.Loading -> {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -75,7 +70,6 @@ fun HomeScreen(
                         contentPadding = PaddingValues(bottom = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
-                        // SEÇÃO 1: CARROSSEL
                         item {
                             Column {
                                 Text(
@@ -98,7 +92,6 @@ fun HomeScreen(
                             }
                         }
 
-                        // SEÇÃO 2: LISTA VERTICAL
                         item {
                             Text(
                                 "Todos os Departamentos",
@@ -122,22 +115,18 @@ fun HomeScreen(
     }
 }
 
-// ... (Mantenha CarouselItemCard, ProductCard e BottomNavigationBar iguais estavam)
-// Vou colocar só o cabeçalho deles aqui para você saber que precisa manter:
-
 @Composable
 fun CarouselItemCard(produto: Produto, onClick: () -> Unit) {
-    // ... (Código do card pequeno igual antes) ...
-    // Se precisar eu mando de novo, mas é o mesmo de antes
     Card(
         modifier = Modifier.width(160.dp).height(230.dp).clickable { onClick() },
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        shape = RoundedCornerShape(12.dp)
+        shape = RoundedCornerShape(12.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
     ) {
         Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             AsyncImage(model = produto.image, contentDescription = null, modifier = Modifier.size(100.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Fit)
             Spacer(modifier = Modifier.height(8.dp))
-            Text(text = produto.title ?: "Sem nome", maxLines = 2, overflow = TextOverflow.Ellipsis, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.Black)
+            Text(text = produto.title ?: "Sem nome", maxLines = 2, overflow = TextOverflow.Ellipsis, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.Black, modifier = Modifier.fillMaxWidth())
             Spacer(modifier = Modifier.weight(1f))
             Text(text = "OFERTA", color = Color.Red, fontSize = 10.sp, fontWeight = FontWeight.Bold)
             val preco = produto.price ?: 0.0
@@ -148,7 +137,6 @@ fun CarouselItemCard(produto: Produto, onClick: () -> Unit) {
 
 @Composable
 fun ProductCard(produto: Produto, onClick: () -> Unit) {
-    // ... (Código do card grande igual antes) ...
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onClick() },
         colors = CardDefaults.cardColors(containerColor = Color.White),

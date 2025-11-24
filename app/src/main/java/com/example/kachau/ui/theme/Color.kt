@@ -8,6 +8,6 @@ val Pink80 = Color(0xFFEFB8C8)
 val Purple40 = Color(0xFF6650a4)
 val PurpleGrey40 = Color(0xFF625b71)
 
-val BrandCyan = Color(0xFF06B6D4) // Cor do fundo
+val BrandCyan = Color(0xFF06B6D4)
 
-val BrandOrange = Color(0xFFFE8700) // Cor do logo/texto
+val BrandOrange = Color(0xFFFE8700)

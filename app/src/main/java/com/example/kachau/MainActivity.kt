@@ -60,7 +60,6 @@ fun AppNavigation() {
                 onNavigateToLogin = { navController.navigate("login") },
                 onNavigateToChangePassword = { navController.navigate("change_password") },
                 onNavigateToCart = { navController.navigate("cart") }
-                // Removemos o onNavigateToOrders daqui
             )
         }
 

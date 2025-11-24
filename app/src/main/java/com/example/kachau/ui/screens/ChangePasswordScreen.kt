@@ -24,93 +24,63 @@ fun ChangePasswordScreen(onBack: () -> Unit) {
     var currentPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
-
     val context = LocalContext.current
 
     Scaffold(
         topBar = {
             Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(60.dp)
-                    .background(BrandOrange),
+                modifier = Modifier.fillMaxWidth().height(60.dp).background(BrandOrange),
                 contentAlignment = Alignment.CenterStart
             ) {
                 IconButton(onClick = onBack) {
                     Icon(Icons.Default.ArrowBack, contentDescription = "Voltar", tint = Color.White)
                 }
-                Text(
-                    text = "Meus Dados (Senha)",
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    modifier = Modifier.padding(start = 48.dp)
-                )
+                Text(text = "Meus Dados (Senha)", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(start = 48.dp))
             }
         }
     ) { paddingValues ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .background(BrandCyan)
-                .padding(24.dp),
+            modifier = Modifier.fillMaxSize().padding(paddingValues).background(BrandCyan).padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
             Text("Redefinir Senha", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Campo Senha Atual
             OutlinedTextField(
                 value = currentPassword,
                 onValueChange = { currentPassword = it },
                 label = { Text("Senha Atual") },
                 visualTransformation = PasswordVisualTransformation(),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
-                ),
+                colors = TextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White),
                 modifier = Modifier.fillMaxWidth()
             )
-
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Campo Nova Senha
             OutlinedTextField(
                 value = newPassword,
                 onValueChange = { newPassword = it },
                 label = { Text("Nova Senha") },
                 visualTransformation = PasswordVisualTransformation(),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
-                ),
+                colors = TextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White),
                 modifier = Modifier.fillMaxWidth()
             )
-
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Campo Confirmar Nova Senha
             OutlinedTextField(
                 value = confirmPassword,
                 onValueChange = { confirmPassword = it },
                 label = { Text("Confirmar Nova Senha") },
                 visualTransformation = PasswordVisualTransformation(),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.White,
-                    unfocusedContainerColor = Color.White
-                ),
+                colors = TextFieldDefaults.colors(focusedContainerColor = Color.White, unfocusedContainerColor = Color.White),
                 modifier = Modifier.fillMaxWidth()
             )
-
             Spacer(modifier = Modifier.height(32.dp))
 
             Button(
                 onClick = {
                     if (newPassword.isNotEmpty() && newPassword == confirmPassword) {
                         Toast.makeText(context, "Senha alterada com sucesso!", Toast.LENGTH_SHORT).show()
-                        onBack() // Volta para o perfil
+                        onBack()
                     } else {
                         Toast.makeText(context, "As senhas não coincidem.", Toast.LENGTH_SHORT).show()
                     }

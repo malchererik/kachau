@@ -1,5 +1,6 @@
 package com.example.kachau.ui.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -14,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,45 +32,21 @@ fun CartScreen(
 ) {
     val cartItems = CartManager.items
     val total = CartManager.getTotal()
+    val context = LocalContext.current
 
     Scaffold(
         bottomBar = {
             NavigationBar(containerColor = BrandOrange) {
-                // Home
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.Home, contentDescription = null, tint = Color.White) },
-                    selected = false,
-                    onClick = onNavigateToHome
-                )
-                // Carrinho
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.ShoppingCart, contentDescription = null, tint = Color.White) },
-                    selected = true,
-                    onClick = { }
-                )
-                // Perfil
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.Person, contentDescription = null, tint = Color.White) },
-                    selected = false,
-                    onClick = onNavigateToProfile
-                )
+                NavigationBarItem(icon = { Icon(Icons.Default.Home, contentDescription = null, tint = Color.White) }, selected = false, onClick = onNavigateToHome, label = {})
+                NavigationBarItem(icon = { Icon(Icons.Default.ShoppingCart, contentDescription = null, tint = Color.White) }, selected = true, onClick = { }, label = {})
+                NavigationBarItem(icon = { Icon(Icons.Default.Person, contentDescription = null, tint = Color.White) }, selected = false, onClick = onNavigateToProfile, label = {})
             }
         }
     ) { paddingValues ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .background(BrandCyan)
+            modifier = Modifier.fillMaxSize().padding(paddingValues).background(BrandCyan)
         ) {
-            // Cabeçalho
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(BrandOrange)
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
+            Box(modifier = Modifier.fillMaxWidth().background(BrandOrange).padding(16.dp), contentAlignment = Alignment.Center) {
                 Text("Meu Carrinho", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
             }
 
@@ -77,39 +55,28 @@ fun CartScreen(
                     Text("Seu carrinho está vazio", color = Color.White, fontSize = 18.sp)
                 }
             } else {
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
+                LazyColumn(modifier = Modifier.weight(1f), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     items(cartItems) { produto ->
                         CartItemCard(produto)
                     }
                 }
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color.White)
-                        .padding(24.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
+                Box(modifier = Modifier.fillMaxWidth().background(Color.White).padding(24.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                         Column {
                             Text("Total:", fontSize = 16.sp, color = Color.Gray)
-                            Text(
-                                "US$ ${"%.2f".format(total)}",
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = BrandOrange
-                            )
+                            Text("US$ ${"%.2f".format(total)}", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = BrandOrange)
                         }
-
                         Button(
-                            onClick = { /* Lógica de Pagamento futura */ },
+                            onClick = {
+                                if (cartItems.isNotEmpty()) {
+                                    CartManager.clear()
+                                    Toast.makeText(context, "Compra realizada com sucesso!", Toast.LENGTH_LONG).show()
+                                    onNavigateToProfile()
+                                } else {
+                                    Toast.makeText(context, "Seu carrinho está vazio.", Toast.LENGTH_SHORT).show()
+                                }
+                            },
                             colors = ButtonDefaults.buttonColors(containerColor = BrandCyan),
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.height(50.dp)
@@ -125,38 +92,14 @@ fun CartScreen(
 
 @Composable
 fun CartItemCard(produto: Produto) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        shape = RoundedCornerShape(8.dp),
-        modifier = Modifier.fillMaxWidth().height(100.dp)
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize().padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AsyncImage(
-                model = produto.image,
-                contentDescription = null,
-                modifier = Modifier.size(80.dp).clip(RoundedCornerShape(8.dp)),
-                contentScale = ContentScale.Fit
-            )
-
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth().height(100.dp)) {
+        Row(modifier = Modifier.fillMaxSize().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            AsyncImage(model = produto.image, contentDescription = null, modifier = Modifier.size(80.dp).clip(RoundedCornerShape(8.dp)), contentScale = ContentScale.Fit)
             Spacer(modifier = Modifier.width(16.dp))
-
             Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = produto.title ?: "",
-                    maxLines = 1,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
-                )
-                Text(
-                    text = "US$ ${"%.2f".format(produto.price ?: 0.0)}",
-                    color = BrandOrange,
-                    fontWeight = FontWeight.Bold
-                )
+                Text(text = produto.title ?: "", maxLines = 1, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(text = "US$ ${"%.2f".format(produto.price ?: 0.0)}", color = BrandOrange, fontWeight = FontWeight.Bold)
             }
-
             IconButton(onClick = { CartManager.remove(produto) }) {
                 Icon(Icons.Default.Delete, contentDescription = "Remover", tint = Color.Red)
             }

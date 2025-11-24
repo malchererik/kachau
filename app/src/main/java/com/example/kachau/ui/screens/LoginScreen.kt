@@ -23,7 +23,6 @@ import com.example.kachau.data.UserEntity
 import com.example.kachau.model.SessionManager
 import com.example.kachau.ui.theme.BrandCyan
 import com.example.kachau.ui.theme.BrandOrange
-// Imports do Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.userProfileChangeRequest
 
@@ -33,36 +32,23 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var isRegistering by remember { mutableStateOf(false) }
-    var isLoading by remember { mutableStateOf(false) } // Loading para a rede
+    var isLoading by remember { mutableStateOf(false) }
 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val db = remember { AppDatabase.getDatabase(context) }
-
-    // Inicializa o Firebase Auth
     val auth = remember { FirebaseAuth.getInstance() }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(BrandCyan)
+        modifier = Modifier.fillMaxSize().background(BrandCyan)
     ) {
-        // Barra Superior
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp)
-                .background(BrandOrange)
-        )
+        Box(modifier = Modifier.fillMaxWidth().height(60.dp).background(BrandOrange))
 
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
+            modifier = Modifier.fillMaxSize().padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-
             Text(
                 text = if (isRegistering) "CRIE SUA CONTA" else "ACESSE SUA CONTA",
                 color = Color.White,
@@ -76,9 +62,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                     value = nome,
                     onValueChange = { nome = it },
                     placeholder = { Text("Seu Nome Completo", color = Color.Gray) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(Color.White, RoundedCornerShape(8.dp)),
+                    modifier = Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(8.dp)),
                     shape = RoundedCornerShape(8.dp),
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color.White,
@@ -94,9 +78,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                 value = email,
                 onValueChange = { email = it },
                 placeholder = { Text("Email", color = Color.Gray) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.White, RoundedCornerShape(8.dp)),
+                modifier = Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(8.dp)),
                 shape = RoundedCornerShape(8.dp),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.White,
@@ -113,9 +95,7 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                 value = password,
                 onValueChange = { password = it },
                 placeholder = { Text("Senha", color = Color.Gray) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color.White, RoundedCornerShape(8.dp)),
+                modifier = Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(8.dp)),
                 shape = RoundedCornerShape(8.dp),
                 visualTransformation = PasswordVisualTransformation(),
                 colors = TextFieldDefaults.colors(
@@ -136,54 +116,39 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                     onClick = {
                         if (email.isNotEmpty() && password.isNotEmpty()) {
                             isLoading = true
-
                             if (isRegistering) {
-                                // --- CADASTRO COM FIREBASE ---
                                 if (nome.isEmpty()) {
                                     Toast.makeText(context, "Preencha o nome", Toast.LENGTH_SHORT).show()
                                     isLoading = false
                                 } else {
-                                    // 1. Cria no Firebase
                                     auth.createUserWithEmailAndPassword(email, password)
                                         .addOnCompleteListener { task ->
                                             if (task.isSuccessful) {
-                                                // Sucesso no Firebase! Agora salva o Nome.
                                                 val userFirebase = auth.currentUser
                                                 val profileUpdates = userProfileChangeRequest { displayName = nome }
-
                                                 userFirebase?.updateProfile(profileUpdates)?.addOnCompleteListener {
-                                                    // Depois de atualizar o perfil na nuvem, salvamos no SQLite e Sessão
                                                     scope.launch {
-                                                        // Salva backup no Room (Requisito SQLite)
                                                         val novoUsuario = UserEntity(nome = nome, email = email, senha = password)
                                                         db.userDao().insertUser(novoUsuario)
-
-                                                        // Salva Sessão
                                                         SessionManager.login(context, nome, email)
-
                                                         Toast.makeText(context, "Conta criada na Nuvem!", Toast.LENGTH_SHORT).show()
                                                         isLoading = false
                                                         onLoginSuccess()
                                                     }
                                                 }
                                             } else {
-                                                // Erro no Firebase (ex: senha fraca, email repetido)
                                                 Toast.makeText(context, "Erro: ${task.exception?.message}", Toast.LENGTH_LONG).show()
                                                 isLoading = false
                                             }
                                         }
                                 }
                             } else {
-                                // --- LOGIN COM FIREBASE ---
                                 auth.signInWithEmailAndPassword(email, password)
                                     .addOnCompleteListener { task ->
                                         if (task.isSuccessful) {
                                             val user = auth.currentUser
                                             val nomeUsuario = user?.displayName ?: "Usuário"
-
-                                            // Atualiza sessão
                                             SessionManager.login(context, nomeUsuario, email)
-
                                             Toast.makeText(context, "Login realizado via Firebase!", Toast.LENGTH_SHORT).show()
                                             isLoading = false
                                             onLoginSuccess()
@@ -218,7 +183,6 @@ fun LoginScreen(onLoginSuccess: () -> Unit) {
                     color = Color.Black,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clickable {
-                        // Dica extra: Firebase tem recuperação de senha fácil
                         if (email.isNotEmpty()) {
                             auth.sendPasswordResetEmail(email)
                                 .addOnSuccessListener { Toast.makeText(context, "Email de recuperação enviado!", Toast.LENGTH_SHORT).show() }

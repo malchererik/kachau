@@ -7,14 +7,16 @@ import retrofit2.http.GET
 import retrofit2.http.Path
 
 interface FakeStoreService {
-    // CORREÇÃO: Voltamos para o filtro de eletrônicos
+    // Busca apenas produtos da categoria eletrônicos
     @GET("products/category/electronics")
     suspend fun buscarEletronicos(): List<Produto>
 
+    // Busca detalhes de um produto específico pelo ID
     @GET("products/{id}")
     suspend fun buscarProdutoUnico(@Path("id") id: Int): Produto
 }
 
+// Singleton para conexão com a API
 object RetrofitClient {
     private const val BASE_URL = "https://fakestoreapi.com/"
 

@@ -29,7 +29,7 @@ fun ProfileScreen(
     onNavigateToHome: () -> Unit,
     onNavigateToLogin: () -> Unit,
     onNavigateToChangePassword: () -> Unit,
-    onNavigateToCart: () -> Unit // Usaremos esse para o botão "Meus Pedidos" também
+    onNavigateToCart: () -> Unit
 ) {
     val usuario = SessionManager.usuarioLogado
     val context = LocalContext.current
@@ -37,45 +37,23 @@ fun ProfileScreen(
     Scaffold(
         bottomBar = {
             NavigationBar(containerColor = BrandOrange) {
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.Home, contentDescription = null, tint = Color.White) },
-                    selected = false,
-                    onClick = onNavigateToHome
-                )
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.ShoppingCart, contentDescription = null, tint = Color.White) },
-                    selected = false,
-                    onClick = onNavigateToCart
-                )
-                NavigationBarItem(
-                    icon = { Icon(Icons.Default.Person, contentDescription = null, tint = Color.White) },
-                    selected = true,
-                    onClick = { }
-                )
+                NavigationBarItem(icon = { Icon(Icons.Default.Home, contentDescription = null, tint = Color.White) }, selected = false, onClick = onNavigateToHome, label = {})
+                NavigationBarItem(icon = { Icon(Icons.Default.ShoppingCart, contentDescription = null, tint = Color.White) }, selected = false, onClick = onNavigateToCart, label = {})
+                NavigationBarItem(icon = { Icon(Icons.Default.Person, contentDescription = null, tint = Color.White) }, selected = true, onClick = { }, label = {})
             }
         }
     ) { paddingValues ->
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .background(BrandCyan)
-                .verticalScroll(rememberScrollState())
+            modifier = Modifier.fillMaxSize().padding(paddingValues).background(BrandCyan).verticalScroll(rememberScrollState())
         ) {
-            Box(
-                modifier = Modifier.fillMaxWidth().background(BrandOrange).padding(16.dp),
-                contentAlignment = Alignment.CenterStart
-            ) {
+            Box(modifier = Modifier.fillMaxWidth().background(BrandOrange).padding(16.dp), contentAlignment = Alignment.CenterStart) {
                 Text("Perfil", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp)
             }
 
             Spacer(modifier = Modifier.height(24.dp))
 
             if (usuario == null) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(32.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
+                Column(modifier = Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Icon(Icons.Default.AccountCircle, contentDescription = null, modifier = Modifier.size(100.dp), tint = Color.White.copy(alpha = 0.7f))
                     Spacer(modifier = Modifier.height(16.dp))
                     Text("Você não está conectado.", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -91,10 +69,7 @@ fun ProfileScreen(
                     }
                 }
             } else {
-                Row(
-                    modifier = Modifier.padding(horizontal = 24.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Row(modifier = Modifier.padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(modifier = Modifier.size(80.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
                         Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(60.dp), tint = BrandCyan)
                     }
@@ -107,27 +82,12 @@ fun ProfileScreen(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                MenuOptionItem(
-                    text = "Meus Dados",
-                    icon = Icons.Default.Person,
-                    onClick = onNavigateToChangePassword
-                )
-
-                // --- MUDANÇA AQUI: "Meus Pedidos" vai para o Carrinho ---
-                MenuOptionItem(
-                    text = "Meus Pedidos (Carrinho)",
-                    icon = Icons.Default.ShoppingCart,
-                    onClick = onNavigateToCart // <--- Redireciona pro Carrinho
-                )
-
-                MenuOptionItem(
-                    text = "Sair da Conta",
-                    icon = Icons.Default.ExitToApp,
-                    onClick = {
-                        SessionManager.logout(context)
-                        onNavigateToHome()
-                    }
-                )
+                MenuOptionItem(text = "Meus Dados", icon = Icons.Default.Person, onClick = onNavigateToChangePassword)
+                MenuOptionItem(text = "Meus Pedidos (Carrinho)", icon = Icons.Default.ShoppingCart, onClick = onNavigateToCart)
+                MenuOptionItem(text = "Sair da Conta", icon = Icons.Default.ExitToApp, onClick = {
+                    SessionManager.logout(context)
+                    onNavigateToHome()
+                })
 
                 Spacer(modifier = Modifier.height(32.dp))
 

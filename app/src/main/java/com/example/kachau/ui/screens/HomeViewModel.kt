@@ -22,12 +22,8 @@ class HomeViewModel : ViewModel() {
         viewModelScope.launch {
             _uiState.value = HomeUiState.Loading
             try {
-                // CORREÇÃO: Chama a função que busca só eletrônicos
                 val produtos = RetrofitClient.api.buscarEletronicos()
 
-                // LÓGICA NOVA: Como a categoria eletrônicos só tem 6 itens na API:
-                // Colocamos os 3 primeiros no Carrossel
-                // E o restante na Lista Vertical
                 _uiState.value = HomeUiState.Success(
                     listaCarrossel = produtos.take(3),
                     listaVertical = produtos.drop(3)

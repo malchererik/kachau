@@ -10,28 +10,26 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-// 1. A TABELA (Entity) - Define como é o usuário no banco
+// Definição da tabela de usuários
 @Entity(tableName = "users")
 data class UserEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val nome: String,
     val email: String,
-    val senha: String // Na vida real criptografamos, mas pra faculdade ok
+    val senha: String
 )
 
-// 2. O DAO (Data Access Object) - Os comandos SQL
+// Interface de acesso aos dados (DAO)
 @Dao
 interface UserDao {
-    // Tenta achar um usuário pelo email
     @Query("SELECT * FROM users WHERE email = :email LIMIT 1")
     suspend fun getUserByEmail(email: String): UserEntity?
 
-    // Salva um novo usuário
     @Insert
     suspend fun insertUser(user: UserEntity)
 }
 
-// 3. O BANCO DE DADOS (Database) - O arquivo físico
+// Configuração do banco de dados Room
 @Database(entities = [UserEntity::class], version = 1)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
@@ -45,7 +43,7 @@ abstract class AppDatabase : RoomDatabase() {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
-                    "kachau_database" // Nome do arquivo do banco
+                    "kachau_database"
                 ).build()
                 INSTANCE = instance
                 instance

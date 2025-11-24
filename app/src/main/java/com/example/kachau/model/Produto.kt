@@ -5,11 +5,11 @@ data class Produto(
     val title: String?,
     val price: Double?,
     val image: String?,
-    val description: String?, // <--- Novo: Descrição longa
-    val rating: Rating?       // <--- Novo: Nota do produto
+    val description: String?,
+    val rating: Rating?
 )
 
 data class Rating(
-    val rate: Double?, // A nota (ex: 4.5)
-    val count: Int?    // Quantos votos
+    val rate: Double?,
+    val count: Int?
 )
